@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>previa-arte</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b2230;--navy-2:#123346;--cyan:#12c8f0;--cyan-d:#0aa6c9;--cyan-l:#e3f8fd;
+    --bg:#f2f5f8;--card:#fff;--ink:#0f1d27;--muted:#5d6b78;--line:#dfe5eb;
+    --warn:#b54708;--warn-bg:#fff6ed;--ok:#067647;--ok-bg:#ecfdf3;
+    --r:14px;--sh:0 1px 2px rgba(11,34,48,.06),0 8px 24px rgba(11,34,48,.06);
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button,input,textarea{font:inherit}
+
+  /* topo */
+  .topo{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+  .topo::after{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,rgba(18,200,240,.55),rgba(18,200,240,0) 65%);pointer-events:none}
+  .topo .wrap{padding-top:28px;padding-bottom:28px;position:relative;z-index:1}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:#b9d7e3;margin-bottom:14px}
+  .marca img{width:28px;height:28px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+  .marca i{width:28px;height:28px;border-radius:8px;background:var(--cyan);display:grid;place-items:center;font-style:normal;color:var(--navy);font-weight:700}
+  h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+  .sub{color:#b9d7e3;margin:0;max-width:620px}
+  .passos{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+  .passos li{display:flex;align-items:center;gap:8px;background:var(--navy-2);border:1px solid #1d4760;padding:8px 12px;border-radius:999px;font-size:13px;color:#dcecf3}
+  .passos b{width:22px;height:22px;border-radius:50%;background:var(--cyan);color:var(--navy);display:grid;place-items:center;font-size:12px}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,3vw)}
+  .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+  .card-tit{font-size:16px;font-weight:700;margin:0 0 14px}
+
+  label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+  .card-tit+label{margin-top:0}
+  input[type=text],textarea{width:100%;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyan-l);background:#fff}
+  textarea{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;resize:vertical}
+  textarea.arrastando{border-color:var(--cyan);border-style:dashed;background:var(--cyan-l)}
+
+  .drop{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
+  .drop:hover{border-color:var(--cyan);background:var(--cyan-l);color:var(--ink)}
+  .drop input{position:absolute;opacity:0;width:1px;height:1px}
+  .drop svg{flex:none}
+
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+  button,.btn{min-height:44px;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s,transform .05s}
+  button:hover,.btn:hover{border-color:#c3ccd5;background:#f7f9fb}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  button.pri{background:var(--cyan);border-color:var(--cyan);color:var(--navy);flex:1 1 220px;justify-content:center}
+  button.pri:hover{background:var(--cyan-d);border-color:var(--cyan-d)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+  .msg{font-size:13px;margin-top:12px;border-radius:8px}
+  .msg:empty{display:none}
+  .msg.warn,.msg.ok{padding:9px 12px}
+  .msg.warn{color:var(--warn);background:var(--warn-bg)}
+  .msg.ok{color:var(--ok);background:var(--ok-bg)}
+
+  #resultado{display:none;margin-top:18px;padding:16px;border-radius:12px;background:var(--cyan-l);border:1px solid #b6ecf8}
+  #resultado label{margin-top:0}
+  #link{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#fff}
+  #resultado .row{margin-top:10px}
+
+  .prev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .prev-head .card-tit{margin:0}
+  .tog{display:inline-flex;background:#eef2f5;border-radius:10px;padding:3px}
+  .tog button{min-height:34px;padding:6px 12px;font-size:13px;border:0;background:transparent;border-radius:8px;color:var(--muted)}
+  .tog button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,34,48,.12)}
+
+  /* palco com tela de fundo */
+  .frame-box{--s:.5;position:relative;overflow:hidden;height:620px;border-radius:12px;
+    background:
+      radial-gradient(ellipse 60% 55% at 15% 20%,rgba(18,200,240,.55),transparent 70%),
+      radial-gradient(ellipse 55% 60% at 90% 85%,rgba(255,122,26,.35),transparent 70%),
+      radial-gradient(ellipse 70% 60% at 70% 10%,rgba(40,90,160,.6),transparent 70%),
+      linear-gradient(160deg,#0b2230,#12364a 55%,#0b2230)}
+  /* aparelho (escalado por JS para caber) */
+  .device{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s));transform-origin:center;transition:opacity .2s}
+  .device .tela{position:relative;background:#2b2b2b;overflow:hidden}
+  .device iframe{display:block;border:0;background:#fff;width:100%;height:100%}
+  /* desktop: monitor */
+  .device{width:1316px}
+  .device .tela{width:1316px;height:836px;padding:18px;border-radius:22px;border:3px solid #e8762c;
+    box-shadow:inset 0 0 0 1px #000,0 30px 60px rgba(0,0,0,.45)}
+  .device .tela iframe{border-radius:4px}
+  .device .ilha{position:absolute;top:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#111;box-shadow:0 0 0 1px #3a3a3a}
+  .device .pe{width:180px;height:90px;margin:0 auto;background:linear-gradient(90deg,#c9621f,#e8762c 30%,#f3964f 50%,#e8762c 70%,#c9621f)}
+  .device .base{width:420px;height:14px;margin:0 auto;border-radius:4px 4px 10px 10px;background:linear-gradient(#f3964f,#c9621f);box-shadow:0 12px 24px rgba(0,0,0,.4)}
+  /* celular: iPhone */
+  .frame-box.cel .device{width:auto}
+  .frame-box.cel .device .tela{width:420px;height:874px;padding:15px;border-radius:64px;border:3px solid #e8762c;
+    box-shadow:inset 0 0 0 1px #000,0 30px 60px rgba(0,0,0,.45)}
+  .frame-box.cel .device .tela iframe{border-radius:48px}
+  .frame-box.cel .device .ilha{top:28px;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;box-shadow:none;z-index:2}
+  .frame-box.cel .device .pe,.frame-box.cel .device .base{display:none}
+  .vazio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfe6ef;font-size:14px;padding:24px;z-index:3}
+  .vazio b{display:block;color:#fff;font-size:15px;margin-top:10px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* modo visualização (quem recebe o link) */
+  #visualizador{display:none;height:100vh;flex-direction:column}
+  .vbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--navy);color:#fff;font-size:14px}
+  .vbar .marca{margin:0;color:#fff}
+  .vbar small{color:#8fb3c3;font-weight:500}
+  .vbar .tog{background:var(--navy-2)}
+  .vbar .tog button{color:#b9d7e3}
+  .vbar .tog button.on{background:var(--cyan);color:var(--navy)}
+  #visualizador .frame-box{flex:1;height:auto;border-radius:0}
+  .erro{max-width:520px;margin:15vh auto;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+
+<!-- ===== GERADOR ===== -->
+<div id="gerador">
+  <header class="topo">
+    <div class="wrap">
+      <div class="marca"><img src="logo.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'▶'}))"> previa-arte</div>
+      <h1>Compartilhe artes de e-mail sem precisar de login</h1>
+      <p class="sub">Cole o HTML da arte e gere um link que qualquer pessoa abre direto no navegador, só para visualizar.</p>
+      <ol class="passos">
+        <li><b>1</b> Cole o HTML</li>
+        <li><b>2</b> Confira a prévia</li>
+        <li><b>3</b> Copie e envie o link</li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h2 class="card-tit">Dados da arte</h2>
+        <label for="titulo">Nome da arte <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+        <input type="text" id="titulo" placeholder="Ex.: E-mail Reforma Tributária – v2">
+
+        <label for="html">HTML da arte</label>
+        <textarea id="html" placeholder="Cole aqui o código HTML da arte (ou arraste o arquivo .html para cá)…"></textarea>
+        <label class="drop" for="arquivo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          <span>Ou envie o arquivo <b>.html</b></span>
+          <input type="file" id="arquivo" accept=".html,.htm,text/html">
+        </label>
+
+        <div class="row">
+          <button class="pri" id="btnGerar" disabled>Gerar link de visualização</button>
+          <button id="btnBaixar" disabled>Baixar HTML</button>
+        </div>
+        <div id="msg" class="msg"></div>
+
+        <div id="resultado">
+          <label for="link">Link para compartilhar</label>
+          <input type="text" id="link" readonly>
+          <div class="row">
+            <button id="btnCopiar">Copiar link</button>
+            <a class="btn" id="btnAbrir" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="prev-head">
+          <h2 class="card-tit">Pré-visualização</h2>
+          <div class="tog" data-alvo="prevFrame">
+            <button data-w="100%" class="on">Desktop</button>
+            <button data-w="390px">Celular</button>
+          </div>
+        </div>
+        <div class="frame-box">
+          <div class="device"><div class="tela"><div class="ilha"></div><iframe id="prevFrame" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Pré-visualização"></iframe></div><div class="pe"></div><div class="base"></div></div>
+          <div class="vazio" id="vazio">
+            <div>
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <b>A arte aparece aqui</b>
+              Cole o HTML ao lado para ver a prévia.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VISUALIZADOR (quem recebe o link) ===== -->
+<div id="visualizador">
+  <div class="vbar">
+    <div class="marca"><img src="logo.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'▶'}))"> <span id="vTitulo">Prévia da arte</span> <small>· somente visualização</small></div>
+    <div class="tog" data-alvo="vFrame">
+      <button data-w="100%" class="on">Desktop</button>
+      <button data-w="390px">Celular</button>
+    </div>
+  </div>
+  <div class="frame-box"><div class="device"><div class="tela"><div class="ilha"></div><iframe id="vFrame" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Arte"></iframe></div><div class="pe"></div><div class="base"></div></div></div>
+</div>
+
+<script>
+{
+  const LIMITE_LINK = 30000; // acima disso alguns apps (WhatsApp, Teams) podem cortar o link
+  const $ = id => document.getElementById(id);
+
+  // ---- utilidades de compressão (o HTML vai dentro do próprio link, sem servidor) ----
+  const b64url = bytes => {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const deb64url = s => {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  };
+  const comprimir = async txt => {
+    const st = new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return b64url(new Uint8Array(await new Response(st).arrayBuffer()));
+  };
+  const descomprimir = async s => {
+    const st = new Blob([deb64url(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(st).text();
+  };
+
+  // remove scripts e faz links abrirem em nova aba (a arte nunca é alterada visualmente)
+  const preparar = html => {
+    let h = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+    const base = '<base target="_blank"><meta name="referrer" content="no-referrer">';
+    return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + base) : base + h;
+  };
+
+  // escala o aparelho para caber no palco
+  const ajustar = box => {
+    const d = box.querySelector('.device');
+    const s = Math.min((box.clientWidth - 40) / d.offsetWidth, (box.clientHeight - 40) / d.offsetHeight, 1);
+    box.style.setProperty('--s', Math.max(s, 0.1));
+  };
+  const roPalco = new ResizeObserver(es => es.forEach(e => ajustar(e.target)));
+  document.querySelectorAll('.frame-box').forEach(b => roPalco.observe(b));
+
+  // alternância desktop / celular
+  document.querySelectorAll('.tog').forEach(t => {
+    t.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      t.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      const box = $(t.dataset.alvo).closest('.frame-box');
+      box.classList.toggle('cel', b.dataset.w !== '100%');
+      ajustar(box);
+    });
+  });
+
+  // ---- MODO VISUALIZADOR ----
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get('v')) {
+    $('gerador').style.display = 'none';
+    $('visualizador').style.display = 'flex';
+    const t = params.get('t');
+    if (t) { document.title = t; $('vTitulo').textContent = t; }
+    descomprimir(params.get('v'))
+      .then(html => { $('vFrame').srcdoc = preparar(html); })
+      .catch(() => {
+        $('visualizador').innerHTML = '<div class="erro"><h2>Link inválido ou incompleto</h2><p>O link pode ter sido cortado ao ser copiado. Peça para a pessoa reenviar.</p></div>';
+      });
+  }
+
+  window.addEventListener('hashchange', () => { if (new URLSearchParams(location.hash.slice(1)).get('v')) location.reload(); });
+
+  // ---- MODO GERADOR ----
+  const txt = $('html'), msg = $('msg');
+  const setMsg = (t, cls) => { msg.textContent = t; msg.className = 'msg ' + (cls || ''); };
+
+  const atualizarPrevia = () => {
+    const ok = txt.value.trim().length > 0;
+    $('btnGerar').disabled = $('btnBaixar').disabled = !ok;
+    $('prevFrame').srcdoc = ok ? preparar(txt.value) : '';
+    $('vazio').style.display = ok ? 'none' : '';
+    $('prevFrame').closest('.device').style.opacity = ok ? 1 : .35;
+    $('resultado').style.display = 'none';
+    setMsg('');
+  };
+  txt.addEventListener('input', atualizarPrevia);
+  atualizarPrevia();
+
+  $('arquivo').addEventListener('change', e => lerArquivo(e.target.files[0]));
+
+  $('btnGerar').addEventListener('click', async () => {
+    try {
+      const codigo = await comprimir(txt.value);
+      const p = new URLSearchParams();
+      p.set('v', codigo);
+      const titulo = $('titulo').value.trim();
+      if (titulo) p.set('t', titulo);
+      const url = location.href.split('#')[0] + '#' + p.toString();
+      $('link').value = url;
+      $('btnAbrir').href = url;
+      $('resultado').style.display = 'block';
+      const kb = (url.length / 1024).toFixed(1);
+      if (url.length > LIMITE_LINK) {
+        setMsg(`Link gerado, mas está grande (${kb} KB). Alguns apps podem cortar. Se der problema, use "Baixar HTML" e envie o arquivo.`, 'warn');
+      } else {
+        setMsg(`Link gerado (${kb} KB).`, 'ok');
+      }
+    } catch (err) {
+      setMsg('Não foi possível gerar o link neste navegador. Use o "Baixar HTML".', 'warn');
+    }
+  });
+
+  // arrastar arquivo .html para a caixa de texto
+  const lerArquivo = async f => {
+    if (!f) return;
+    txt.value = await f.text();
+    if (!$('titulo').value) $('titulo').value = f.name.replace(/\.html?$/i, '');
+    atualizarPrevia();
+  };
+  ['dragenter', 'dragover'].forEach(ev => txt.addEventListener(ev, e => { e.preventDefault(); txt.classList.add('arrastando'); }));
+  ['dragleave', 'drop'].forEach(ev => txt.addEventListener(ev, () => txt.classList.remove('arrastando')));
+  txt.addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); lerArquivo(e.dataTransfer.files[0]); } });
+
+  // Abrir: tenta nova aba; se o navegador bloquear, abre na mesma aba
+  $('btnAbrir').addEventListener('click', e => {
+    e.preventDefault();
+    const url = $('link').value;
+    const w = window.open(url, '_blank');
+    if (!w) { location.href = url; location.reload(); }
+  });
+
+  $('btnCopiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('link').value); setMsg('Link copiado!', 'ok'); }
+    catch { $('link').select(); setMsg('Selecionei o link, é só dar Ctrl+C.', 'warn'); }
+  });
+
+  $('btnBaixar').addEventListener('click', () => {
+    const nome = ($('titulo').value.trim() || 'arte') .replace(/[^\w\- ]+/g, '').trim() || 'arte';
+    const blob = new Blob([preparar(txt.value)], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome + '.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
+</script>
+</body>
+</html>
